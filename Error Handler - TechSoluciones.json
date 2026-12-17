@@ -1,0 +1,191 @@
+{
+  "name": "Error Handler - TechSoluciones",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Error Handler\nSe dispara cuando falla una ejecución del workflow principal (ver Settings → Error workflow). Registra en 'Errores' y avisa por Gmail.",
+        "width": 620,
+        "color": 2
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "3cefc3eb-96fe-4d2b-bf87-6387a6c5308f",
+      "name": "Nota Error Handler"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        48,
+        208
+      ],
+      "id": "ce0ac042-2d65-46b1-b4d8-fe48c9316e60",
+      "name": "Error Trigger"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "19MfxFEsrwj6xLa8PrKKb_zmtFvr7GZtBqfXMP_HpzUM",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Errores",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Fecha": "={{ $now.setZone('America/Argentina/Buenos_Aires').toFormat('dd/MM/yyyy HH:mm') }}",
+            "Origen": "={{ $json.workflow.name }}",
+            "Nodo": "={{ $json.execution.lastNodeExecuted }}",
+            "Error": "={{ $json.execution.error.message }}",
+            "Detalle": "={{ $json.execution.url }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Fecha",
+              "displayName": "Fecha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Origen",
+              "displayName": "Origen",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Nodo",
+              "displayName": "Nodo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Error",
+              "displayName": "Error",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Detalle",
+              "displayName": "Detalle",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        288,
+        208
+      ],
+      "id": "8f328f91-7c0b-4766-9ea2-eec1c200022b",
+      "name": "Registrar en Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ZccuPh0T54XnlHEI",
+          "name": "Google Sheets account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "sendTo": "moralesgustavojav@gmail.com",
+        "subject": "={{ '⚠️ Error en ' + $('Error Trigger').first().json.workflow.name }}",
+        "emailType": "text",
+        "message": "={{ 'Falló el workflow \"' + $('Error Trigger').first().json.workflow.name + '\"\\n\\nNodo: ' + $('Error Trigger').first().json.execution.lastNodeExecuted + '\\nError: ' + $('Error Trigger').first().json.execution.error.message + '\\nEjecución: ' + $('Error Trigger').first().json.execution.url }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        528,
+        208
+      ],
+      "id": "413363ab-cb8c-4147-bf5b-83f7e670bfa3",
+      "name": "Gmail Alerta Error",
+      "webhookId": "30e2ff3b-b9f0-4c2a-8eff-2a8ef4211faa",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "xtt525nOt6FYI5pp",
+          "name": "Gmail account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Registrar en Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar en Sheets": {
+      "main": [
+        [
+          {
+            "node": "Gmail Alerta Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "925c02f4-875c-471c-9e3a-b1bcaac96307",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1175e124df4591a6d17bf58dec5090b38db0497c6cf1bb00dcbc183c48896c58"
+  },
+  "nodeGroups": [],
+  "id": "RbQfMxiKrg8tpYBz",
+  "tags": []
+}
